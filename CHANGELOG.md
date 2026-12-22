@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
 ### Changed
 
 - The main README is now in Russian; the English version moved to `README.en.md`.
@@ -26,5 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Code skeletons for Python (`ast`) and JavaScript/TypeScript (heuristic), per file and per project.
 - Command line entry point with `--port`, `--tab`, `--no-open` and `--version`.
 
-[Unreleased]: https://github.com/SnrTease/token-diet/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/SnrTease/token-diet/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/SnrTease/token-diet/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/SnrTease/token-diet/releases/tag/v0.1.0

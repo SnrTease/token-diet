@@ -4,7 +4,7 @@
 
 Local analyzer that shows which files eat your context window, generates ignore rules for them, and extracts code skeletons.
 
-![version](https://img.shields.io/badge/version-v0.1.0-4d5b6b?style=flat-square)
+![version](https://img.shields.io/badge/version-v0.1.1-4d5b6b?style=flat-square)
 ![python](https://img.shields.io/badge/python-3.11%2B-34557d?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-3f6650?style=flat-square)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-50535c?style=flat-square)
