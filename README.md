@@ -1,32 +1,34 @@
 # tokendiet
 
-Local analyzer that shows which files eat your context window, generates ignore rules for them, and extracts code skeletons.
+**Русский** | [English](README.en.md)
+
+Локальный анализатор: показывает, какие файлы съедают контекстное окно, генерирует для них ignore-правила и извлекает скелет кода.
 
 ![version](https://img.shields.io/badge/version-v0.1.0-4d5b6b?style=flat-square)
 ![python](https://img.shields.io/badge/python-3.11%2B-34557d?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-3f6650?style=flat-square)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-50535c?style=flat-square)
 
-![tokendiet demo: excluding lock files, bundles and logs brings the project under a 200k budget](docs/assets/demo.gif)
+![Демо tokendiet: после исключения lock-файлов, сборок и логов проект укладывается в бюджет 200k](docs/assets/demo.gif)
 
-| Treemap and budget | File skeleton | Ignore preview |
+| Treemap и бюджет | Скелет файла | Превью ignore-файла |
 |:---:|:---:|:---:|
-| ![Treemap with the token budget exceeded](docs/assets/main.png) | ![Skeleton of a Python file](docs/assets/skeleton.png) | ![Diff preview of a generated ignore file](docs/assets/ignore-diff.png) |
+| ![Treemap и переполненный бюджет токенов](docs/assets/main.png) | ![Скелет файла на Python](docs/assets/skeleton.png) | ![Diff создаваемого ignore-файла](docs/assets/ignore-diff.png) |
 
-The screenshots show a fictional project. The interface is in Russian.
+На снимках вымышленный проект.
 
-## Features
+## Возможности
 
-- **Scan by category.** Every file is assigned to one of nine categories: code, config, docs, lock files, bundles, data, logs, tests and fixtures, binaries. Files already covered by `.gitignore`, `.claudeignore` or `.cursorignore`, including nested ones, are marked and left out of the totals.
-- **Context budget.** A before/after bar for a 32k, 128k, 200k or 1M window, updated instantly as you exclude files.
-- **Presets and manual control.** Six presets cut whole categories. Any file or folder can be excluded or returned from the treemap or the table.
-- **Treemap.** Squarified canvas treemap with zoom, breadcrumbs, tooltips and a file inspector.
-- **Ignore generator.** Builds `.claudeignore` or `.cursorignore` rules, shows a diff, and lets you copy, download or write the file after a confirmation. Existing lines are never changed or removed.
-- **Code skeletons.** Signatures without bodies for one file, or a Markdown skeleton of the whole project with its directory tree and the token savings.
+- **Сканирование по категориям.** Каждый файл попадает в одну из девяти категорий: код, конфиги, документы, lock-файлы, сборки, данные, логи, тесты и фикстуры, бинарники. Файлы, уже покрытые `.gitignore`, `.claudeignore` или `.cursorignore` (в том числе вложенными), помечаются и не входят в итоги.
+- **Контекстный бюджет.** Полоса «было → стало» для окна 32k, 128k, 200k или 1M. Пересчитывается сразу при исключении файлов.
+- **Пресеты и ручной выбор.** Шесть пресетов отсекают целые категории. Любой файл или папку можно исключить и вернуть из treemap или таблицы.
+- **Treemap.** Карта на canvas с зумом, хлебными крошками, подсказками и инспектором файла.
+- **Генератор ignore-файлов.** Собирает правила для `.claudeignore` или `.cursorignore` и показывает diff. Результат можно скопировать, скачать или записать на диск после подтверждения. Существующие строки не меняются и не удаляются.
+- **Скелеты кода.** Сигнатуры без тел для одного файла или Markdown-скелет всего проекта с деревом каталогов и экономией токенов.
 
-## Quick Start
+## Быстрый старт
 
-Requires Python 3.11 or newer.
+Нужен Python 3.11 или новее.
 
 ```console
 git clone https://github.com/SnrTease/token-diet.git
@@ -35,83 +37,83 @@ python -m pip install .
 tokendiet path/to/project
 ```
 
-The panel opens in an app window of Edge, Chrome or Chromium, or in the default browser if none is found.
+Панель открывается отдельным окном Edge, Chrome или Chromium. Если их нет, используется браузер по умолчанию.
 
-| Option | Effect |
+| Параметр | Действие |
 |---|---|
-| `path` | Project folder, the current one by default |
-| `--port N` | Use exactly this port; fails if it is taken |
-| `--tab` | Open a browser tab instead of an app window |
-| `--no-open` | Start the server only |
-| `--version` | Print the version |
+| `path` | Папка проекта, по умолчанию текущая |
+| `--port N` | Использовать именно этот порт; если он занят, запуск завершится ошибкой |
+| `--tab` | Открыть вкладку браузера вместо отдельного окна |
+| `--no-open` | Только запустить сервер |
+| `--version` | Показать версию |
 
-Stop the server with `Ctrl+C`. Closing the window does not stop it.
+Сервер останавливается по `Ctrl+C`. Закрытие окна его не останавливает.
 
-### Exact token counts
+### Точный подсчёт токенов
 
 ```console
 python -m pip install ".[exact]"
 ```
 
-This adds `tiktoken`. tokendiet uses it only if the `o200k_base` dictionary is already in the local `tiktoken` cache, and never downloads it. To fill the cache, run this once yourself; it does use the network:
+Команда добавляет `tiktoken`. tokendiet использует его, только если словарь `o200k_base` уже лежит в локальном кеше `tiktoken`, и никогда не скачивает словарь сам. Чтобы заполнить кеш, один раз выполните команду ниже; она обращается к сети:
 
 ```console
 python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"
 ```
 
-The header of the panel shows the active mode, `approx` or `tiktoken`; hover over it to see why.
+Текущий режим, `approx` или `tiktoken`, виден в шапке панели. Причина выбора показана во всплывающей подсказке.
 
-## Usage
+## Управление
 
-| Input | Action |
+| Ввод | Действие |
 |---|---|
-| `/` | Focus the search field |
-| `Esc` | Close the dialog, then the inspector, then clear the search |
-| `Backspace` outside inputs | Go one folder up |
-| Click a folder or breadcrumb | Zoom to it |
-| Click a file | Open the inspector |
-| Right-click a block | Exclude or return it |
-| `−` / `+` in the table | Exclude or return the file |
+| `/` | Фокус в поле поиска |
+| `Esc` | Закрыть окно, затем инспектор, затем сбросить поиск |
+| `Backspace` вне полей ввода | На папку выше |
+| Клик по папке или хлебной крошке | Перейти к ней |
+| Клик по файлу | Открыть инспектор |
+| Правый клик по блоку | Исключить или вернуть |
+| `−` / `+` в таблице | Исключить или вернуть файл |
 
-### What the ignore files do
+### Что дают ignore-файлы
 
-`.cursorignore` is a documented Cursor feature. The effect of `.claudeignore` depends on the tool that reads it: in Claude Code the documented way to block reading is `permissions.deny` with rules such as `Read(./path)`. Check that your tool honors the file before you rely on it, and do not treat either file as protection for secrets.
+`.cursorignore` описан в документации Cursor. Эффект `.claudeignore` зависит от инструмента, который его читает: в Claude Code документированный способ запретить чтение — `permissions.deny` с правилами вида `Read(./path)`. Прежде чем полагаться на файл, проверьте, что ваш инструмент его учитывает. Ни один из этих файлов не считайте защитой секретов.
 
-## Security & Architecture
+## Безопасность и архитектура
 
-- **Loopback only.** The server binds to `127.0.0.1`, on the first free port from 7431. The address is not configurable.
-- **Request checks.** `Host` must match the server. A foreign or `null` `Origin` is refused. Every POST request needs `X-Tokendiet-Action: 1`. Framing is denied, and the Content Security Policy allows only the page's own script and style, by hash.
-- **Confined to the project.** The folder is set on the command line and cannot be changed from the panel. Each requested path is resolved and checked with `is_relative_to(root_dir)`. Symlinks and Windows junctions are not followed.
-- **Careful writes.** Only `.claudeignore` and `.cursorignore` in the project root can be written. The write is refused if the file changed since the preview (`base_sha256`) or if the result differs from what was shown.
-- **Offline estimates.** Token counting makes no network requests.
-- **Labelled skeletons.** Python is parsed with the standard `ast` module. JavaScript and TypeScript go through a bracket-counting scanner, always labelled `heuristic`, and `partial` when brackets do not match. Other languages appear in the tree only.
-- **Small stack.** FastAPI, Uvicorn and pathspec, plus one HTML file with no build step.
+- **Только локальный адрес.** Сервер слушает `127.0.0.1` на первом свободном порте начиная с 7431. Адрес не настраивается.
+- **Проверка запросов.** `Host` должен совпадать с адресом сервера. Чужой `Origin` и `Origin: null` отклоняются. Каждому POST-запросу нужен заголовок `X-Tokendiet-Action: 1`. Встраивание во фрейм запрещено, а Content Security Policy разрешает только собственные скрипт и стили страницы, по хешу.
+- **Работа внутри проекта.** Папка задаётся в командной строке, из панели её не сменить. Каждый запрошенный путь разрешается и проверяется через `is_relative_to(root_dir)`. Обход не идёт по symlink и junction в Windows.
+- **Осторожная запись.** Записать можно только `.claudeignore` и `.cursorignore` в корне проекта. Запись отклоняется, если файл изменился после превью (`base_sha256`) или результат отличается от показанного.
+- **Оценка без сети.** Подсчёт токенов не делает сетевых запросов.
+- **Честные пометки скелетов.** Python разбирается стандартным модулем `ast`. JavaScript и TypeScript обрабатывает сканер со счётом скобок: результат всегда помечен как `heuristic`, а если скобки не сошлись, ещё и как `partial`. Остальные языки видны только в дереве.
+- **Небольшой стек.** FastAPI, Uvicorn, pathspec и один HTML-файл без сборки.
 
-There is no session token: other programs and users on the same machine can reach the port while the server is running. Avoid running it on a shared host.
+Токена сессии нет: пока сервер запущен, к порту могут обратиться другие программы и пользователи этой же машины. Не запускайте его на общем сервере.
 
-## Limitations & Roadmap
+## Ограничения и планы
 
-Accuracy of the `approx` mode, measured once against `o200k_base`:
+Точность режима `approx`, однократное сравнение с `o200k_base`:
 
-| Check | Median error | 90% of samples within |
+| Проверка | Медиана ошибки | 90% образцов в пределах |
 |---|---:|---:|
-| Text types used to fit the weights | 2.3% | 8.2% |
-| Text types left out of the fit | 4.1% | 13.7% |
+| Типы текста, по которым подбирались веса | 2,3% | 8,2% |
+| Типы текста, не участвовавшие в подборе | 4,1% | 13,7% |
 
-- Samples were Python and JavaScript sources, JSON, lock files, logs, CSV, SQL, YAML, Markdown and Russian, Chinese, Japanese and Korean text. Unusual or very short files can be further off. Other models use other tokenizers, so even `tiktoken` mode is an approximation for them.
-- The JavaScript and TypeScript scanner is not a full parser. Unusual syntax can produce incomplete signatures; files over 512 KB are skipped.
-- Large repositories are capped at 50,000 files, 2 MB read per file and 512 MB in total. The panel says when a limit was reached. Larger files are extrapolated.
-- Ignored folders are measured by file size, not content. The global `core.excludesFile` and `.git/info/exclude` are not read.
-- Binary files count as 0 tokens.
+- В выборке были исходники на Python и JavaScript, JSON, lock-файлы, логи, CSV, SQL, YAML, Markdown, а также тексты на русском, китайском, японском и корейском. На необычных и очень коротких файлах ошибка может быть больше. У других моделей другие токенизаторы, поэтому для них приблизителен и режим `tiktoken`.
+- Сканер JavaScript и TypeScript не заменяет полноценный парсер. На необычном синтаксисе сигнатуры могут быть неполными; файлы больше 512 КБ пропускаются.
+- Для больших репозиториев есть лимиты: 50 000 файлов, 2 МБ чтения на файл и 512 МБ всего. Панель сообщает, если сработал лимит. Для файлов больше 2 МБ число токенов экстраполируется.
+- Игнорируемые папки оцениваются по размеру, без чтения содержимого. Глобальный `core.excludesFile` и `.git/info/exclude` не учитываются.
+- Бинарные файлы считаются за 0 токенов.
 
-Planned:
+В планах:
 
-- `--check-budget` to fail a CI job when a project outgrows its budget
-- `--skeleton` to print the project skeleton to stdout
-- Export of exclusions as `permissions.deny` rules
-- Optional `tree-sitter` parsing for JavaScript and TypeScript
+- `--check-budget`: завершать задачу CI ошибкой, если проект вышел за бюджет
+- `--skeleton`: печатать скелет проекта в stdout
+- экспорт исключений в правила `permissions.deny`
+- опциональный разбор JavaScript и TypeScript через `tree-sitter`
 
-## Development
+## Разработка
 
 ```console
 python -m pip install -e ".[dev]"
@@ -119,9 +121,9 @@ python -m pytest -q
 python tests/smoke.py
 ```
 
-## Versioning & Releases
+## Версии и релизы
 
-Versions follow [SemVer](https://semver.org/), changes are listed in [CHANGELOG.md](CHANGELOG.md), and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). Update the version in `pyproject.toml` and `tokendiet/__init__.py`, commit, then:
+Версии следуют [SemVer](https://semver.org/lang/ru/), изменения описаны в [CHANGELOG.md](CHANGELOG.md), сообщения коммитов оформляются по [Conventional Commits](https://www.conventionalcommits.org/ru/v1.0.0/). Обновите версию в `pyproject.toml` и `tokendiet/__init__.py`, сделайте коммит, затем выполните:
 
 ```console
 git tag -a vX.Y.Z -m "vX.Y.Z"
@@ -129,6 +131,6 @@ git push origin main
 git push origin vX.Y.Z
 ```
 
-## License
+## Лицензия
 
 [MIT](LICENSE)

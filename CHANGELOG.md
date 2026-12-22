@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The main README is now in Russian; the English version moved to `README.en.md`.
+
+### Fixed
+
+- Copyright holder name in `LICENSE`.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
