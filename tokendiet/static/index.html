@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tokendiet</title>
+<link rel="icon" href="data:,">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { color-scheme: dark; }
+input[type="checkbox"] { accent-color: #7aa2d6; }
+code { font: inherit; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #0c0d10; color: #e6e8ec; overflow: hidden;
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; }
+button {
+  background: #14161b; border: 1px solid #23262f; border-radius: 4px;
+  padding: 4px 10px; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: #4a5060; }
+button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"], button[aria-selected="true"] { border-color: #7aa2d6; background: #1c2633; }
+button.primary { background: #7aa2d6; border-color: #7aa2d6; color: #0c0d10; font-weight: 600; }
+button.link {
+  background: none; border: 0; padding: 0; text-align: left; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; display: block;
+}
+button.link:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid #7aa2d6; outline-offset: 1px; }
+.muted { color: #9aa0ab; }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.spacer { flex: 1; min-width: 0; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.app { height: 100vh; display: grid; grid-template-rows: 44px 64px 46px minmax(0, 1fr) 40px; grid-template-columns: minmax(0, 1fr); }
+.row { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-width: 0; }
+header.row { border-bottom: 1px solid #23262f; }
+.brand { font-weight: 700; }
+.title { display: flex; gap: 6px; min-width: 0; white-space: nowrap; }
+#search { width: 260px; background: #14161b; border: 1px solid #23262f; border-radius: 4px; padding: 4px 8px; }
+
+.budget { border-bottom: 1px solid #23262f; gap: 16px; }
+.seg { display: flex; gap: 4px; }
+.figures { min-width: 160px; white-space: nowrap; }
+.figures .big { font-size: 18px; font-weight: 600; }
+.meter { flex: 1; min-width: 0; }
+.track { height: 10px; background: #23262f; border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; width: 0; }
+.bar { position: relative; min-width: 0; }
+.bar .track { position: relative; }
+.bar .fill { position: absolute; left: 0; top: 0; }
+.before { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #5c4246; }
+.limit { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #e6e8ec; }
+.level-ok { background: #5fa777; }
+.level-warn { background: #c79a4b; }
+.level-over { background: #cf6b62; }
+.caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 12px; }
+
+.presets { border-bottom: 1px solid #23262f; gap: 6px; }
+.preset { flex: 1 1 0; min-width: 0; text-align: left; padding: 2px 8px; line-height: 1.25; overflow: hidden; }
+.preset span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.preset .stat { font-size: 11px; color: #9aa0ab; }
+.preset .stat b { color: #e6e8ec; font-weight: 600; }
+
+main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+.mapcol { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.crumbbar { display: flex; align-items: center; gap: 10px; padding: 4px 12px; height: 32px; flex: none; }
+#crumbs { display: flex; align-items: center; gap: 4px; overflow: hidden; flex: 1; min-width: 0; white-space: nowrap; }
+#crumbs button { padding: 1px 6px; overflow: hidden; text-overflow: ellipsis; max-width: 220px; min-width: 24px; }
+.crumbbar label { white-space: nowrap; font-size: 12px; }
+.crumbbar > button { padding: 1px 8px; font-size: 12px; }
+.banner { flex: none; margin: 0 12px 4px; padding: 3px 8px; border: 1px solid #c79a4b; border-radius: 4px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+.banner.bad { border-color: #cf6b62; }
+.mapwrap { position: relative; flex: 1; min-height: 0; margin: 0 12px 8px; }
+#treemap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.state { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; background: #0c0d10; text-align: center; padding: 16px; }
+
+.side { border-left: 1px solid #23262f; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sidehead { padding: 8px 12px; font-weight: 600; flex: none; display: flex; justify-content: space-between; gap: 8px; }
+.scroll { overflow: auto; min-height: 0; flex: 1; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { position: sticky; top: 0; background: #0c0d10; font-weight: 400; color: #9aa0ab; font-size: 12px; text-align: left; padding: 2px 8px; border-bottom: 1px solid #23262f; }
+td { padding: 3px 8px; border-bottom: 1px solid #191c22; vertical-align: middle; overflow: hidden; }
+.c-num { width: 66px; text-align: right; }
+.c-act { width: 42px; text-align: center; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.current { background: #14161b; }
+tr.off .fname, tr.off .c-num { color: #9aa0ab; text-decoration: line-through; }
+.sub { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #9aa0ab; min-width: 0; white-space: nowrap; }
+.sub button { min-width: 0; }
+.icon { width: 24px; height: 24px; padding: 0; line-height: 20px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; border: 1px solid #9aa0ab; }
+.cat-code { background: #34557d; }
+.cat-config { background: #4d5b6b; }
+.cat-docs { background: #3f6650; }
+.cat-lockfile { background: #7d4444; }
+.cat-bundle { background: #7a5a30; }
+.cat-data { background: #5b4f86; }
+.cat-log { background: #66622f; }
+.cat-test { background: #2f6668; }
+.cat-binary { background: #50535c; }
+.note { padding: 12px; color: #9aa0ab; }
+
+footer { border-top: 1px solid #23262f; }
+#legend { display: flex; gap: 8px; font-size: 11px; white-space: nowrap; overflow: hidden; min-width: 0; }
+#legend span { display: flex; align-items: center; gap: 3px; }
+#skipped { font-size: 11px; white-space: nowrap; }
+
+#inspector { position: absolute; top: 0; right: 0; bottom: 0; width: 460px; max-width: 100%; background: #14161b; border-left: 1px solid #23262f; display: flex; flex-direction: column; z-index: 5; }
+.ihead { display: flex; gap: 8px; padding: 8px 12px; align-items: flex-start; }
+.ihead > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tabs { display: flex; gap: 4px; padding: 0 12px 8px; border-bottom: 1px solid #23262f; }
+.ibody { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 12px; gap: 8px; }
+.ifoot { padding: 8px 12px; border-top: 1px solid #23262f; display: flex; gap: 10px; align-items: center; }
+dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 5px 10px; margin: 0; overflow: auto; }
+dt { color: #9aa0ab; }
+dd { margin: 0; overflow-wrap: anywhere; }
+pre { margin: 0; background: #0c0d10; border: 1px solid #23262f; border-radius: 4px; padding: 8px; overflow: auto; flex: 1; min-height: 0; tab-size: 4; }
+#skel-pane { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+.modal { width: 860px; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; background: #14161b; border: 1px solid #23262f; border-radius: 6px; }
+.mhead { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #23262f; }
+.mhead h2 { margin: 0; font-size: 15px; flex: 1; }
+.mbody { overflow: auto; min-height: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.mbody > * { flex: none; }
+.mbody pre { max-height: 320px; flex: none; }
+.mfoot { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid #23262f; }
+.box { border: 1px solid #23262f; border-radius: 4px; padding: 8px 10px; }
+.box.warn { border-color: #c79a4b; }
+.box.bad { border-color: #cf6b62; }
+.box.good { border-color: #5fa777; }
+.confirm { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid #c79a4b; }
+.confirm span { flex: 1; min-width: 200px; }
+.compare { display: grid; grid-template-columns: 56px minmax(0, 1fr) 70px; gap: 5px 10px; align-items: center; }
+.compare .num { text-align: right; }
+#ignore-diff { border: 1px solid #23262f; border-radius: 4px; background: #0c0d10; max-height: 260px; overflow: auto; padding: 4px 0; }
+.dl { display: grid; grid-template-columns: 44px 44px 18px minmax(0, 1fr); }
+.dl span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dl .no { text-align: right; padding-right: 8px; color: #9aa0ab; }
+.dl.add { background: #142319; }
+.dl.add .sign { color: #5fa777; font-weight: 700; }
+
+#tooltip { position: fixed; z-index: 15; background: #14161b; border: 1px solid #4a5060; border-radius: 4px; padding: 6px 8px; max-width: 340px; pointer-events: none; overflow-wrap: anywhere; font-size: 12px; }
+#toast { position: fixed; left: 50%; bottom: 50px; transform: translateX(-50%); background: #1c2633; border: 1px solid #7aa2d6; border-radius: 4px; padding: 7px 14px; z-index: 30; max-width: 80%; }
+.offscreen { position: fixed; left: -9999px; top: 0; }
+
+@media (max-width: 899px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; grid-template-rows: auto auto auto auto auto; }
+  .row { flex-wrap: wrap; padding: 6px 12px; }
+  #search { width: 160px; }
+  .preset { flex: 1 1 160px; }
+  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 420px 420px; }
+  .side { border-left: 0; border-top: 1px solid #23262f; }
+  #legend { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="row">
+    <div class="title"><span class="brand">tokendiet</span><span class="muted">·</span><span id="root-name" class="ellipsis"></span><span class="muted">·</span><span id="token-mode" class="muted"></span></div>
+    <span class="spacer"></span>
+    <input id="search" type="search" placeholder="Поиск файла  /" aria-label="Поиск по всем файлам" autocomplete="off" spellcheck="false">
+    <button id="btn-rescan" type="button">Пересканировать</button>
+  </header>
+
+  <section class="row budget" aria-label="Бюджет токенов">
+    <span class="muted">Бюджет</span>
+    <div class="seg" role="group" aria-label="Размер бюджета">
+      <button type="button" id="budget-32000" data-budget="32000" aria-pressed="false">32k</button>
+      <button type="button" id="budget-128000" data-budget="128000" aria-pressed="false">128k</button>
+      <button type="button" id="budget-200000" data-budget="200000" aria-pressed="true">200k</button>
+      <button type="button" id="budget-1000000" data-budget="1000000" aria-pressed="false">1M</button>
+    </div>
+    <div class="figures">
+      <div id="figure-main" class="big">—</div>
+      <div id="figure-delta" class="muted"></div>
+    </div>
+    <div class="meter">
+      <div class="bar">
+        <div class="track"><div id="budget-before" class="before"></div><div id="budget-fill" class="fill level-ok"></div></div>
+        <div id="budget-limit" class="limit" title="Лимит бюджета" hidden></div>
+      </div>
+      <div class="caption">
+        <span id="budget-state" class="ellipsis" aria-live="polite"></span>
+        <span id="excluded-info" class="muted ellipsis"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="presets" class="row presets" aria-label="Пресеты исключения">
+    <span class="muted">Пресеты</span>
+  </section>
+
+  <main>
+    <div class="mapcol">
+      <div class="crumbbar">
+        <nav id="crumbs" aria-label="Путь"></nav>
+        <button type="button" id="btn-toggle-dir" hidden></button>
+        <label><input type="checkbox" id="show-excluded"> Показывать исключённые</label>
+      </div>
+      <div id="truncated-banner" class="banner" hidden>Показана часть проекта: сработал лимит обхода.</div>
+      <div id="scan-error" class="banner bad" role="alert" hidden>
+        <span id="scan-error-text" class="spacer"></span>
+        <button type="button" id="btn-retry">Повторить</button>
+      </div>
+      <div class="mapwrap" id="mapwrap">
+        <canvas id="treemap" role="img" aria-label="Карта токенов по файлам. Те же действия доступны в таблице справа."></canvas>
+        <div id="map-state" class="state" role="status"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="sidehead"><span id="table-title">Топ файлов</span><span id="table-count" class="muted"></span></div>
+      <div class="scroll">
+        <table id="top-table">
+          <thead><tr><th scope="col">Файл</th><th scope="col" class="c-num">Токены</th><th scope="col" class="c-act"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="table-empty" class="note" hidden></div>
+      </div>
+    </div>
+
+    <aside id="inspector" aria-label="Инспектор файла" hidden>
+      <div class="ihead">
+        <div><strong id="insp-name"></strong><div id="insp-path" class="muted mono"></div></div>
+        <button type="button" id="inspector-close" class="icon" aria-label="Закрыть инспектор" title="Закрыть (Esc)">×</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-stats" aria-selected="true">Статистика</button>
+        <button type="button" role="tab" id="tab-skeleton" aria-selected="false">Скелет файла</button>
+      </div>
+      <div class="ibody">
+        <dl id="stats-pane"></dl>
+        <div id="skel-pane" hidden>
+          <div class="tools">
+            <label><input type="checkbox" id="skel-docstrings"> Docstring (первая строка)</label>
+            <span class="spacer"></span>
+            <button type="button" id="skel-copy">Копировать</button>
+          </div>
+          <div id="skel-status" role="status"></div>
+          <button type="button" id="skel-rescan" hidden>Пересканировать</button>
+          <pre class="mono" tabindex="0"><code id="skeleton-code"></code></pre>
+        </div>
+      </div>
+      <div class="ifoot">
+        <button type="button" id="btn-toggle-file"></button>
+        <span id="insp-state" class="muted"></span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="row">
+    <div id="legend" aria-label="Категории"></div>
+    <span class="spacer"></span>
+    <span id="skipped" class="muted"></span>
+    <button type="button" id="btn-project-skeleton" disabled>Скелет проекта</button>
+    <button type="button" id="btn-generate-ignore" class="primary" disabled>Generate Ignore</button>
+  </footer>
+</div>
+
+<div id="project-modal" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="project-title">
+    <div class="mhead">
+      <h2 id="project-title">Скелет проекта</h2>
+      <label><input type="checkbox" id="project-docstrings"> Docstring</label>
+      <button type="button" class="icon" data-close aria-label="Закрыть" title="Закрыть (Esc)">×</button>
+    </div>
+    <div class="mbody">
+      <div id="project-status" role="status"></div>
+      <button type="button" id="project-retry" hidden></button>
+      <div id="project-result">
+        <div id="project-summary"></div>
+        <div id="project-tree-note"></div>
+        <div id="project-truncated" class="box warn" hidden>Результат обрезан по лимиту (2 000 файлов или 2 МБ markdown).</div>
+      </div>
+      <pre id="project-pre" class="mono" tabindex="0"></pre>
+    </div>
+    <div class="mfoot">
+      <button type="button" id="project-copy" disabled>Копировать</button>
+      <button type="button" id="project-download" disabled>Скачать</button>
+    </div>
+  </div>
+</div>
+
+<div id="ignore-modal" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ignore-title">
+    <div class="mhead">
+      <h2 id="ignore-title">Generate Ignore</h2>
+      <div class="seg" role="group" aria-label="Целевой файл">
+        <button type="button" id="target-claudeignore" data-target=".claudeignore" aria-pressed="true">.claudeignore</button>
+        <button type="button" id="target-cursorignore" data-target=".cursorignore" aria-pressed="false">.cursorignore</button>
+      </div>
+      <button type="button" class="icon" data-close aria-label="Закрыть" title="Закрыть (Esc)">×</button>
+    </div>
+    <div class="mbody">
+      <div id="ignore-caveat" class="box warn">Эффект <span class="mono">.claudeignore</span> зависит от инструмента. В Claude Code документированный механизм запрета чтения — <span class="mono">permissions.deny</span> с <span class="mono">Read(./path)</span>.</div>
+      <div id="ignore-written" class="box good" role="status" hidden></div>
+      <div id="ignore-status" role="status"></div>
+      <button type="button" id="ignore-retry" hidden></button>
+      <div id="ignore-result">
+        <div class="compare">
+          <span>Было</span><div class="bar"><div class="track"><div id="ig-before-fill" class="fill"></div></div><div id="ig-before-limit" class="limit" title="Лимит бюджета" hidden></div></div><span id="ig-before" class="num"></span>
+          <span>Станет</span><div class="bar"><div class="track"><div id="ig-after-fill" class="fill"></div></div><div id="ig-after-limit" class="limit" title="Лимит бюджета" hidden></div></div><span id="ig-after" class="num"></span>
+        </div>
+        <div id="ig-budget" class="muted"></div>
+      </div>
+      <div id="ignore-summary"></div>
+      <div id="ignore-warnings"></div>
+      <div id="ignore-diff" class="mono" tabindex="0" aria-label="Изменения в файле"></div>
+    </div>
+    <div id="ignore-confirm-box" class="confirm" hidden>
+      <span id="ignore-confirm-text"></span>
+      <button type="button" id="ignore-cancel">Отмена</button>
+      <button type="button" id="btn-ignore-confirm" class="primary">Да, записать</button>
+    </div>
+    <div class="mfoot">
+      <button type="button" id="ignore-copy" disabled>Копировать</button>
+      <button type="button" id="ignore-download" disabled>Скачать</button>
+      <button type="button" id="btn-ignore-write" class="primary" disabled>Записать на диск</button>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+
+/* selection:start */
+function decideExcluded(file, selection, dataMinTokens) {
+  if (file.covered_by && file.covered_by.length) return false;
+  var has = function (list, value) {
+    if (!list) return false;
+    return typeof list.has === "function" ? list.has(value) : list.indexOf(value) !== -1;
+  };
+  var filled = function (list) { return !!list && (list.length > 0 || list.size > 0); };
+  var path = file.path;
+  var manual = filled(selection.exclude) || filled(selection.include);
+  while (manual && path !== "") {
+    if (has(selection.exclude, path)) return true;
+    if (has(selection.include, path)) return false;
+    var cut = path.lastIndexOf("/");
+    path = cut < 0 ? "" : path.slice(0, cut);
+  }
+  var presets = { lockfile: "lockfiles", bundle: "bundles", log: "logs", data: "data", test: "tests", binary: "binaries" };
+  if (!Object.prototype.hasOwnProperty.call(presets, file.category)) return false;
+  if (!has(selection.presets, presets[file.category])) return false;
+  return file.category !== "data" || file.tokens >= dataMinTokens;
+}
+/* selection:end */
+
+var PRESETS = [
+  ["lockfiles", "lock-файлы"], ["bundles", "сборки и минификация"], ["logs", "логи"],
+  ["data", "крупные данные"], ["tests", "фикстуры и тесты"], ["binaries", "бинарники"]
+];
+var CATEGORIES = {
+  code: ["код", "#34557d"], config: ["конфиги", "#4d5b6b"], docs: ["документы", "#3f6650"],
+  lockfile: ["lock", "#7d4444"], bundle: ["сборки", "#7a5a30"], data: ["данные", "#5b4f86"],
+  log: ["логи", "#66622f"], test: ["тесты", "#2f6668"], binary: ["бинарники", "#50535c"]
+};
+var MAX_PATHS = 5000;
+var MAX_ROWS = 200;
+var MAX_PREVIEW_CHARS = 200000;
+var MAX_DIFF_ADDS = 5000;
+
+var state = {
+  meta: null, report: null, dataMin: 5000, budget: 200000,
+  selection: { presets: new Set(), exclude: new Set(), include: new Set() },
+  cur: 0, query: "", showExcluded: false,
+  children: [], pathToId: new Map(), order: [], lower: [], sorted: new Map(),
+  excluded: null, activeTok: null, allTok: null, activeFiles: null, allFiles: null,
+  activeBytes: null, allBytes: null,
+  scanSeq: 0, scanning: false,
+  inspId: null, tab: "stats", skelSeq: 0, skelText: "", skelCache: new Map(),
+  projSeq: 0, proj: null,
+  igSeq: 0, igTarget: ".claudeignore", preview: null, writing: false,
+  blocks: [], modal: null, returnFocus: null
+};
+
+function $(id) { return document.getElementById(id); }
+
+function el(tag, cls, text) {
+  var node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function clear(node) { node.textContent = ""; }
+
+function escapeChar(c) {
+  return "\\u" + ("000" + c.charCodeAt(0).toString(16).toUpperCase()).slice(-4);
+}
+function safeName(s) {
+  return String(s).replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, escapeChar);
+}
+function safeText(s) {
+  return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, escapeChar);
+}
+
+function fmtTok(n) {
+  var a = Math.abs(n), sign = n < 0 ? "−" : "";
+  if (a < 1000) return sign + a;
+  if (a < 10000) return sign + (a / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+  if (a < 999500) return sign + Math.round(a / 1000) + "k";
+  return sign + (a / 1000000).toFixed(a < 10000000 ? 2 : 1).replace(/\.?0+$/, "") + "M";
+}
+function fmtBytes(n) {
+  var units = ["Б", "КБ", "МБ", "ГБ", "ТБ"], i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return n.toLocaleString("ru-RU", { maximumFractionDigits: i && n < 100 ? 1 : 0 }) + " " + units[i];
+}
+function fmtInt(n) { return n.toLocaleString("ru-RU"); }
+function plural(n, one, few, many) {
+  var d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
+  return many;
+}
+function filesWord(n) { return fmtInt(n) + " " + plural(n, "файл", "файла", "файлов"); }
+function rulesWord(n) { return fmtInt(n) + " " + plural(n, "правило", "правила", "правил"); }
+
+var toastTimer = 0;
+function toast(message) {
+  var box = $("toast");
+  box.textContent = message;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { box.hidden = true; }, 4000);
+}
+
+/* ---------- API ---------- */
+
+function api(path, body) {
+  var options = { headers: {} };
+  if (body !== undefined) {
+    options.method = "POST";
+    options.headers["X-Tokendiet-Action"] = "1";
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  return fetch(path, options).then(function (response) {
+    return response.json().then(function (data) {
+      if (response.ok) return data;
+      var info = (data && data.error) || {};
+      var err = new Error(info.message || ("Ошибка сервера " + response.status));
+      err.code = info.code || "internal";
+      throw err;
+    }, function () {
+      var err = new Error("Сервер вернул неразборчивый ответ (" + response.status + ")");
+      err.code = "internal";
+      throw err;
+    });
+  }, function () {
+    var err = new Error("Сервер недоступен. Проверьте, что tokendiet запущен.");
+    err.code = "network";
+    throw err;
+  });
+}
+
+function selectionPayload() {
+  return {
+    presets: Array.from(state.selection.presets),
+    exclude: Array.from(state.selection.exclude),
+    include: Array.from(state.selection.include)
+  };
+}
+
+/* ---------- scan ---------- */
+
+function setMapState(text, retry) {
+  var box = $("map-state");
+  clear(box);
+  box.hidden = !text;
+  if (!text) return;
+  box.appendChild(el("div", "", text));
+  if (retry) {
+    var button = el("button", "", "Повторить");
+    button.type = "button";
+    button.addEventListener("click", retry);
+    box.appendChild(button);
+  }
+}
+
+function setBusy(busy) {
+  state.scanning = busy;
+  $("btn-rescan").disabled = busy;
+  $("btn-rescan").textContent = busy ? "Сканирование…" : "Пересканировать";
+  $("btn-generate-ignore").disabled = busy || !state.report;
+  $("btn-project-skeleton").disabled = busy || !state.report;
+}
+
+function start() {
+  setBusy(true);
+  $("scan-error").hidden = true;
+  if (!state.report) setMapState("Загрузка…");
+  var ready = state.meta ? Promise.resolve(state.meta) : api("/api/meta");
+  ready.then(function (meta) {
+    if (!state.meta) applyMeta(meta);
+    scan();
+  }).catch(function (err) {
+    setBusy(false);
+    setMapState(err.message, start);
+  });
+}
+
+function applyMeta(meta) {
+  state.meta = meta;
+  state.dataMin = meta.data_preset_min_tokens;
+  state.budget = meta.default_budget;
+  $("root-name").textContent = safeName(meta.root_name);
+  $("token-mode").textContent = meta.token_mode;
+  $("token-mode").title = safeName(meta.token_mode_reason);
+}
+
+function scan() {
+  var seq = ++state.scanSeq;
+  setBusy(true);
+  $("scan-error").hidden = true;
+  if (!state.report) setMapState("Сканирование проекта…");
+  api("/api/scan", {}).then(function (report) {
+    if (seq !== state.scanSeq) return;
+    applyReport(report);
+  }).catch(function (err) {
+    if (seq !== state.scanSeq) return;
+    setBusy(false);
+    if (state.modal) toast(err.message);
+    if (state.report) {
+      $("scan-error-text").textContent = err.message;
+      $("scan-error").hidden = false;
+    } else {
+      setMapState(err.message, scan);
+    }
+  });
+}
+
+function applyReport(report) {
+  var old = state.report;
+  var curPath = old ? old.nodes[state.cur].path : "";
+  var inspPath = old && state.inspId !== null ? old.nodes[state.inspId].path : null;
+  var nodes = report.nodes, n = nodes.length;
+
+  state.report = report;
+  state.children = new Array(n);
+  state.pathToId = new Map();
+  state.lower = new Array(n);
+  state.order = [];
+  state.skelCache = new Map();
+  state.skelSeq++;
+  state.blocks = [];
+  hideTooltip();
+  for (var i = 0; i < n; i++) {
+    var node = nodes[i];
+    state.pathToId.set(node.path, i);
+    if (node.parent !== null) {
+      (state.children[node.parent] || (state.children[node.parent] = [])).push(i);
+    }
+    if (node.kind === "file" || node.collapsed) {
+      state.lower[i] = node.path.toLowerCase();
+      state.order.push(i);
+    }
+  }
+  state.order.sort(function (a, b) { return nodes[b].tokens - nodes[a].tokens || nodes[b].bytes - nodes[a].bytes; });
+  [state.selection.exclude, state.selection.include].forEach(function (set) {
+    set.forEach(function (p) { if (!state.pathToId.has(p)) set.delete(p); });
+  });
+  var cur = state.pathToId.get(curPath);
+  state.cur = cur !== undefined && nodes[cur].kind === "dir" ? cur : 0;
+
+  $("root-name").textContent = safeName(report.root_name);
+  $("token-mode").textContent = report.token_mode;
+  $("truncated-banner").hidden = !report.truncated;
+  renderSkipped(report.skipped);
+  setBusy(false);
+
+  var insp = inspPath === null ? undefined : state.pathToId.get(inspPath);
+  if (insp === undefined) closeInspector();
+  else state.inspId = insp;
+  recompute();
+  if (state.inspId !== null) showInspector(state.inspId, state.tab);
+  if (state.modal === "project-modal") loadProject();
+  if (state.modal === "ignore-modal") loadPreview();
+}
+
+function renderSkipped(skipped) {
+  var labels = {
+    permission: "нет доступа", symlink: "ссылки", unreadable: "не читаются",
+    cloud_placeholder: "облачные заглушки", depth: "глубина", file_limit: "лимит файлов", special: "спецфайлы"
+  };
+  var total = 0, lines = [];
+  Object.keys(labels).forEach(function (key) {
+    if (skipped[key]) { total += skipped[key]; lines.push(labels[key] + ": " + skipped[key]); }
+  });
+  skipped.samples.forEach(function (s) { lines.push(safeName(s.path) + " — " + (labels[s.reason] || safeName(s.reason))); });
+  $("skipped").textContent = total ? "пропущено " + fmtInt(total) : "";
+  $("skipped").title = lines.join("\n");
+}
+
+/* ---------- selection ---------- */
+
+function recompute() {
+  var report = state.report;
+  if (!report) return;
+  var nodes = report.nodes, n = nodes.length;
+  var excluded = new Uint8Array(n);
+  var activeTok = new Float64Array(n), allTok = new Float64Array(n);
+  var activeFiles = new Uint32Array(n), allFiles = new Uint32Array(n);
+  var activeBytes = new Float64Array(n), allBytes = new Float64Array(n);
+  for (var i = n - 1; i >= 0; i--) {
+    var node = nodes[i];
+    if (node.kind === "file" && !node.covered_by.length) {
+      allTok[i] = node.tokens;
+      allFiles[i] = 1;
+      allBytes[i] = node.bytes;
+      if (decideExcluded(node, state.selection, state.dataMin)) excluded[i] = 1;
+      else { activeTok[i] = node.tokens; activeFiles[i] = 1; activeBytes[i] = node.bytes; }
+    }
+    var p = node.parent;
+    if (p !== null) {
+      activeTok[p] += activeTok[i];
+      allTok[p] += allTok[i];
+      activeFiles[p] += activeFiles[i];
+      allFiles[p] += allFiles[i];
+      activeBytes[p] += activeBytes[i];
+      allBytes[p] += allBytes[i];
+    }
+  }
+  state.excluded = excluded;
+  state.activeTok = activeTok;
+  state.allTok = allTok;
+  state.activeFiles = activeFiles;
+  state.allFiles = allFiles;
+  state.activeBytes = activeBytes;
+  state.allBytes = allBytes;
+  state.sorted = new Map();
+  renderBudget();
+  renderPresets();
+  renderCrumbs();
+  renderTable();
+  renderLegend();
+  renderInspectorState();
+  scheduleDraw();
+}
+
+function isOff(id) {
+  var node = state.report.nodes[id];
+  if (node.kind === "file") return state.excluded[id] === 1;
+  return state.allFiles[id] > 0 && state.activeFiles[id] === 0;
+}
+
+function filesUnder(id) {
+  var out = [], stack = [id];
+  while (stack.length) {
+    var i = stack.pop();
+    var node = state.report.nodes[i];
+    if (node.kind === "file") out.push(node);
+    var kids = state.children[i];
+    if (kids) for (var k = 0; k < kids.length; k++) stack.push(kids[k]);
+  }
+  return out;
+}
+
+function toggleExcluded(id) {
+  var node = state.report.nodes[id];
+  if (node.covered_by.length || node.path === "") return;
+  var want = !isOff(id);
+  var sel = state.selection;
+  var backup = { exclude: new Set(sel.exclude), include: new Set(sel.include) };
+  var prefix = node.path + "/";
+  [sel.exclude, sel.include].forEach(function (set) {
+    set.forEach(function (p) { if (p === node.path || p.indexOf(prefix) === 0) set.delete(p); });
+  });
+  var differs = filesUnder(id).some(function (file) {
+    return !file.covered_by.length && decideExcluded(file, sel, state.dataMin) !== want;
+  });
+  if (differs) (want ? sel.exclude : sel.include).add(node.path);
+  if (sel.exclude.size > MAX_PATHS || sel.include.size > MAX_PATHS) {
+    sel.exclude = backup.exclude;
+    sel.include = backup.include;
+    toast("Слишком много ручных отметок (максимум " + fmtInt(MAX_PATHS) + "). Исключите каталог целиком.");
+    return;
+  }
+  recompute();
+}
+
+/* ---------- header rows ---------- */
+
+function levelFor(ratio) {
+  return ratio > 1 ? "level-over" : ratio > 0.7 ? "level-warn" : "level-ok";
+}
+
+function setBar(node, tokens, scale, budget) {
+  node.className = "fill " + levelFor(tokens / budget);
+  node.style.width = Math.min(100, scale ? 100 * tokens / scale : 0) + "%";
+}
+
+function setLimit(node, over, scale, budget) {
+  node.hidden = !over;
+  if (over) node.style.left = 100 * budget / scale + "%";
+}
+
+function renderBudget() {
+  document.querySelectorAll("[data-budget]").forEach(function (button) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.budget) === state.budget));
+  });
+  var report = state.report;
+  if (!report) return;
+  var was = report.totals.active_tokens, now = state.activeTok[0];
+  var delta = now - was, ratio = now / state.budget;
+  $("figure-main").textContent = fmtTok(was) + " → " + fmtTok(now);
+  $("figure-main").title = fmtInt(was) + " → " + fmtInt(now) + " токенов";
+  $("figure-delta").textContent = delta
+    ? fmtTok(delta) + " (−" + Math.round(-100 * delta / was) + "%)"
+    : "без изменений";
+  var scale = Math.max(state.budget, was, now);
+  setBar($("budget-fill"), now, scale, state.budget);
+  $("budget-before").style.width = 100 * was / scale + "%";
+  setLimit($("budget-limit"), was > state.budget || now > state.budget, scale, state.budget);
+  var words = ratio > 1 ? "сверх бюджета на " + fmtTok(now - state.budget)
+    : ratio > 0.7 ? "близко к пределу" : "в пределах бюджета";
+  $("budget-state").textContent = Math.round(ratio * 100) + "% от " + fmtTok(state.budget) + " · " + words;
+  var count = 0, bytes = 0;
+  report.nodes.forEach(function (node, i) {
+    if (state.excluded[i]) { count++; bytes += node.bytes; }
+  });
+  $("excluded-info").textContent = "Исключено: " + filesWord(count) + " · " + fmtBytes(bytes);
+}
+
+function buildPresets() {
+  PRESETS.forEach(function (preset) {
+    var button = el("button", "preset");
+    button.type = "button";
+    button.id = "preset-" + preset[0];
+    button.setAttribute("aria-pressed", "false");
+    button.appendChild(el("span", "", preset[1]));
+    button.appendChild(el("span", "stat", "—"));
+    button.addEventListener("click", function () {
+      var set = state.selection.presets;
+      if (set.has(preset[0])) set.delete(preset[0]); else set.add(preset[0]);
+      button.setAttribute("aria-pressed", String(set.has(preset[0])));
+      recompute();
+    });
+    $("presets").appendChild(button);
+  });
+}
+
+function renderPresets() {
+  PRESETS.forEach(function (preset) {
+    var probe = { presets: [preset[0]], exclude: [], include: [] };
+    var tokens = 0, files = 0, bytes = 0;
+    state.report.nodes.forEach(function (node) {
+      if (node.kind === "file" && !node.covered_by.length && decideExcluded(node, probe, state.dataMin)) {
+        tokens += node.tokens; files++; bytes += node.bytes;
+      }
+    });
+    var button = $("preset-" + preset[0]);
+    var stat = button.lastChild;
+    clear(stat);
+    var size = fmtInt(files) + " ф. · " + fmtBytes(bytes);
+    if (preset[0] === "binaries") {
+      stat.appendChild(el("b", "", size));
+      stat.appendChild(document.createTextNode(" · 0 ток."));
+    } else {
+      stat.appendChild(document.createTextNode(fmtTok(tokens) + " · " + size));
+    }
+    button.title = preset[1] + ": " + fmtInt(tokens) + " токенов, " + filesWord(files) + ", " + fmtBytes(bytes);
+  });
+}
+
+function renderLegend() {
+  var box = $("legend");
+  if (box.firstChild) return;
+  Object.keys(CATEGORIES).forEach(function (key) {
+    var item = el("span");
+    item.appendChild(el("i", "dot cat-" + key));
+    item.appendChild(document.createTextNode(CATEGORIES[key][0]));
+    box.appendChild(item);
+  });
+}
+
+/* ---------- navigation and table ---------- */
+
+function zoom(id) {
+  state.cur = id;
+  hideTooltip();
+  renderCrumbs();
+  renderTable();
+  scheduleDraw();
+}
+
+function goUp() {
+  if (!state.report) return;
+  var parent = state.report.nodes[state.cur].parent;
+  if (parent !== null) zoom(parent);
+}
+
+function renderCrumbs() {
+  var nodes = state.report.nodes, chain = [];
+  for (var i = state.cur; i !== null; i = nodes[i].parent) chain.unshift(i);
+  var box = $("crumbs");
+  clear(box);
+  chain.forEach(function (id, index) {
+    if (index) box.appendChild(el("span", "muted", "/"));
+    var name = safeName(id === 0 ? state.report.root_name : nodes[id].name);
+    var button = el("button", "", name);
+    button.type = "button";
+    button.title = name;
+    if (index === chain.length - 1) button.setAttribute("aria-current", "location");
+    button.addEventListener("click", function () { zoom(id); });
+    box.appendChild(button);
+  });
+  var toggle = $("btn-toggle-dir");
+  toggle.hidden = state.cur === 0 || nodes[state.cur].covered_by.length > 0;
+  if (!toggle.hidden) toggle.textContent = isOff(state.cur) ? "Вернуть папку" : "Исключить папку";
+}
+
+function renderTable() {
+  var report = state.report;
+  if (!report) return;
+  var nodes = report.nodes, q = state.query;
+  var prefix = state.cur === 0 ? "" : nodes[state.cur].path + "/";
+  var rows = [], total = 0;
+  for (var k = 0; k < state.order.length; k++) {
+    var id = state.order[k], node = nodes[id];
+    if (q) {
+      if (state.lower[id].indexOf(q) < 0) continue;
+    } else if (node.kind !== "file" || node.covered_by.length || node.path.indexOf(prefix) !== 0) {
+      continue;
+    }
+    total++;
+    if (rows.length < MAX_ROWS) rows.push(id);
+  }
+  $("table-title").textContent = q ? "Найдено" : "Топ файлов";
+  $("table-count").textContent = total > rows.length
+    ? fmtInt(rows.length) + " из " + fmtInt(total) : fmtInt(total);
+
+  var body = $("top-table").tBodies[0];
+  var focused = document.activeElement;
+  var focusPath = null, focusKind = null;
+  if (focused && body.contains(focused)) {
+    focusPath = focused.closest("tr").getAttribute("data-path");
+    focusKind = focused.dataset.role;
+  }
+  var fragment = document.createDocumentFragment();
+  rows.forEach(function (rowId) { fragment.appendChild(makeRow(rowId)); });
+  clear(body);
+  body.appendChild(fragment);
+  if (focusPath !== null) {
+    for (var r = 0; r < body.rows.length; r++) {
+      if (body.rows[r].getAttribute("data-path") === focusPath) {
+        var target = body.rows[r].querySelector('[data-role="' + focusKind + '"]');
+        if (target) target.focus();
+        break;
+      }
+    }
+  }
+  var empty = $("table-empty");
+  empty.hidden = total > 0;
+  empty.textContent = q ? "Ничего не найдено." : "Здесь нет файлов для расчёта.";
+}
+
+function makeRow(id) {
+  var node = state.report.nodes[id];
+  var off = state.excluded[id] === 1;
+  var covered = node.covered_by.length > 0;
+  var row = el("tr", (off ? "off" : "") + (id === state.inspId ? " current" : ""));
+  row.setAttribute("data-path", node.path);
+  row.dataset.id = String(id);
+
+  var cell = el("td");
+  var name = el("button", "link fname", safeName(node.name) + (node.kind === "dir" ? "/" : ""));
+  name.type = "button";
+  name.dataset.role = "name";
+  name.title = safeName(node.path);
+  cell.appendChild(name);
+  var sub = el("div", "sub");
+  if (node.category) {
+    sub.appendChild(el("i", "dot cat-" + node.category));
+    sub.appendChild(el("span", "", CATEGORIES[node.category][0]));
+  }
+  if (off) sub.appendChild(el("span", "", "исключён"));
+  if (covered) sub.appendChild(el("span", "", "уже в ignore"));
+  if (node.parent) {
+    var dir = el("button", "link", safeName(state.report.nodes[node.parent].path) + "/");
+    dir.type = "button";
+    dir.dataset.role = "dir";
+    dir.dataset.zoom = String(node.parent);
+    dir.title = "Открыть папку на карте";
+    sub.appendChild(dir);
+  }
+  cell.appendChild(sub);
+  row.appendChild(cell);
+
+  var num = el("td", "c-num", fmtTok(node.tokens));
+  num.title = fmtInt(node.tokens) + " токенов, " + fmtBytes(node.bytes);
+  if (node.category === "binary") {
+    num.textContent = fmtBytes(node.bytes);
+    num.title = "Бинарный файл: 0 токенов";
+  }
+  row.appendChild(num);
+
+  var act = el("td", "c-act");
+  if (!covered) {
+    var button = el("button", "icon", off ? "+" : "−");
+    button.type = "button";
+    button.dataset.role = "act";
+    button.dataset.toggle = "1";
+    button.title = off ? "Вернуть в расчёт" : "Исключить";
+    button.setAttribute("aria-label", button.title + ": " + safeName(node.path));
+    act.appendChild(button);
+  }
+  row.appendChild(act);
+  return row;
+}
+
+/* ---------- treemap ---------- */
+
+var drawPending = false;
+function scheduleDraw() {
+  if (drawPending) return;
+  drawPending = true;
+  requestAnimationFrame(function () { drawPending = false; draw(); });
+}
+
+function mapValues() { return state.showExcluded ? state.allTok : state.activeTok; }
+function mapBytes() { return state.showExcluded ? state.allBytes : state.activeBytes; }
+
+function sizeLine(tokens, bytes) {
+  var total = state.report.totals.active_tokens;
+  var percent = total ? (100 * tokens / total).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) : "0";
+  return fmtInt(tokens) + " токенов · " + fmtBytes(bytes) + " · " + percent + "% проекта";
+}
+
+function sortedChildren(id) {
+  var list = state.sorted.get(id);
+  if (!list) {
+    var values = mapValues();
+    list = (state.children[id] || []).filter(function (c) { return values[c] > 0; });
+    list.sort(function (a, b) { return values[b] - values[a]; });
+    state.sorted.set(id, list);
+  }
+  return list;
+}
+
+function squarify(items, x, y, w, h) {
+  var total = 0, i;
+  for (i = 0; i < items.length; i++) total += items[i].v;
+  if (!total || w <= 0 || h <= 0) return;
+  var scale = w * h / total, start = 0;
+  while (start < items.length) {
+    var side = Math.min(w, h), sum = 0, max = 0, min = Infinity, worst = Infinity, end = start;
+    while (end < items.length) {
+      var a = items[end].v * scale;
+      var s = sum + a, mx = Math.max(max, a), mn = Math.min(min, a);
+      var ratio = Math.max(side * side * mx / (s * s), s * s / (side * side * mn));
+      if (ratio > worst) break;
+      sum = s; max = mx; min = mn; worst = ratio; end++;
+    }
+    var thick = side ? sum / side : 0, pos = 0;
+    for (i = start; i < end; i++) {
+      var len = thick ? items[i].v * scale / thick : 0;
+      var it = items[i];
+      if (w >= h) { it.x = x; it.y = y + pos; it.w = thick; it.h = len; }
+      else { it.x = x + pos; it.y = y; it.w = len; it.h = thick; }
+      pos += len;
+    }
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    start = end;
+  }
+}
+
+function fitText(ctx, text, width) {
+  if (ctx.measureText(text).width <= width) return text;
+  var lo = 0, hi = Math.min(text.length, 200);
+  while (lo < hi) {
+    var mid = (lo + hi + 1) >> 1;
+    if (ctx.measureText(text.slice(0, mid) + "…").width <= width) lo = mid; else hi = mid - 1;
+  }
+  return lo ? text.slice(0, lo) + "…" : "";
+}
+
+function label(ctx, text, x, y, w) {
+  var fitted = fitText(ctx, text, w);
+  if (fitted) ctx.fillText(fitted, x, y);
+}
+
+function hatch(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.strokeStyle = "rgba(230,232,236,0.28)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (var d = 0; d < w + h; d += 7) {
+    ctx.moveTo(x + d, y);
+    ctx.lineTo(x + d - h, y + h);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLevel(ctx, dirId, x, y, w, h, depth) {
+  var values = mapValues(), kids = sortedChildren(dirId), total = 0, i;
+  for (i = 0; i < kids.length; i++) total += values[kids[i]];
+  if (!total) return;
+  var scale = w * h / total, items = [], restValue = 0, restCount = 0, restBytes = 0;
+  for (i = 0; i < kids.length; i++) {
+    var v = values[kids[i]];
+    if (v * scale < 36) { restValue += v; restCount++; restBytes += mapBytes()[kids[i]]; }
+    else items.push({ id: kids[i], v: v });
+  }
+  if (restCount) {
+    items.push({ id: null, v: restValue, rest: restCount, bytes: restBytes, parent: dirId });
+    items.sort(function (a, b) { return b.v - a.v; });
+  }
+  squarify(items, x, y, w, h);
+
+  items.forEach(function (it) {
+    if (it.w < 3 || it.h < 3) return;
+    var bx = it.x + 0.5, by = it.y + 0.5, bw = it.w - 1, bh = it.h - 1;
+    state.blocks.push(it);
+    var node = it.id === null ? null : state.report.nodes[it.id];
+    var isDir = node && node.kind === "dir";
+    if (isDir && depth < 3 && bw > 24 && bh > 24) {
+      ctx.fillStyle = "#1b1e25";
+      ctx.fillRect(bx, by, bw, bh);
+      var head = bh > 36 && bw > 36 ? 16 : 2;
+      if (head === 16) {
+        ctx.fillStyle = "#f0f2f5";
+        label(ctx, safeName(node.name) + "/  " + fmtTok(values[it.id]), bx + 4, by + 8, bw - 8);
+      }
+      drawLevel(ctx, it.id, bx + 2, by + head, bw - 4, bh - head - 2, depth + 1);
+      return;
+    }
+    var off = it.id !== null && isOff(it.id);
+    ctx.globalAlpha = off ? 0.4 : 1;
+    ctx.fillStyle = node && node.category ? CATEGORIES[node.category][1] : "#2a2e38";
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.globalAlpha = 1;
+    if (off) hatch(ctx, bx, by, bw, bh);
+    if (bh >= 16 && bw >= 30) {
+      ctx.fillStyle = "#f0f2f5";
+      var text = it.id === null ? "ещё " + it.rest : safeName(node.name) + (isDir ? "/" : "");
+      label(ctx, text, bx + 4, by + 9, bw - 8);
+      if (bh >= 32) label(ctx, fmtTok(it.v), bx + 4, by + 24, bw - 8);
+    }
+  });
+}
+
+function draw() {
+  var canvas = $("treemap"), wrap = $("mapwrap");
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+  state.blocks = [];
+  if (!state.report) return;
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = '12px system-ui, "Segoe UI", sans-serif';
+  ctx.textBaseline = "middle";
+  if (mapValues()[state.cur] > 0) {
+    setMapState("");
+    drawLevel(ctx, state.cur, 0, 0, w, h, 1);
+  } else if (!state.report.nodes.some(function (n) { return n.kind === "file" || n.collapsed; })) {
+    setMapState("Проект пуст: файлов не найдено.");
+  } else if (state.allTok[state.cur] > 0) {
+    setMapState("Всё в этой папке исключено.");
+  } else {
+    setMapState("Здесь нет токенов: только бинарные, пустые или уже игнорируемые файлы.");
+  }
+}
+
+function blockAt(event) {
+  var rect = $("treemap").getBoundingClientRect();
+  var x = event.clientX - rect.left, y = event.clientY - rect.top;
+  for (var i = state.blocks.length - 1; i >= 0; i--) {
+    var b = state.blocks[i];
+    if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b;
+  }
+  return null;
+}
+
+function hideTooltip() { $("tooltip").hidden = true; }
+
+function moveTooltip(event) {
+  var block = blockAt(event);
+  $("treemap").style.cursor = block ? "pointer" : "default";
+  if (!block) { hideTooltip(); return; }
+  var tip = $("tooltip");
+  clear(tip);
+  if (block.id === null) {
+    tip.appendChild(el("div", "", "ещё " + block.rest + " мелких элементов"));
+    tip.appendChild(el("div", "muted", sizeLine(block.v, block.bytes)));
+    tip.appendChild(el("div", "muted", "Найдите их через поиск или таблицу"));
+  } else {
+    var node = state.report.nodes[block.id];
+    tip.appendChild(el("div", "", safeName(node.path)));
+    var kind = node.kind === "dir" ? "каталог, " + filesWord(state.allFiles[block.id]) : CATEGORIES[node.category][0];
+    tip.appendChild(el("div", "muted", kind));
+    tip.appendChild(el("div", "muted", sizeLine(mapValues()[block.id], mapBytes()[block.id])));
+    tip.appendChild(el("div", "muted", (isOff(block.id) ? "исключён · " : "") + "правый клик: исключить или вернуть"));
+  }
+  tip.hidden = false;
+  var left = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 6);
+  var top = event.clientY + 16;
+  if (top + tip.offsetHeight > window.innerHeight - 6) top = event.clientY - tip.offsetHeight - 10;
+  tip.style.left = Math.max(4, left) + "px";
+  tip.style.top = Math.max(4, top) + "px";
+}
+
+/* ---------- inspector ---------- */
+
+function openFile(id) {
+  var node = state.report.nodes[id];
+  var code = node.kind === "file" && node.skeleton !== "unsupported";
+  showInspector(id, code ? "skeleton" : "stats");
+}
+
+function showInspector(id, tab) {
+  var node = state.report.nodes[id];
+  state.inspId = id;
+  $("inspector").hidden = false;
+  $("insp-name").textContent = safeName(node.name);
+  $("insp-path").textContent = safeName(node.path);
+  var list = $("stats-pane");
+  clear(list);
+  function add(key, value) {
+    list.appendChild(el("dt", "", key));
+    list.appendChild(el("dd", "", value));
+  }
+  var methods = { approx: "оценка (approx)", tiktoken: "tiktoken", size_estimate: "по размеру файла", none: "не считается" };
+  add("Категория", node.category ? CATEGORIES[node.category][0] : "каталог");
+  add("Токены", fmtInt(node.tokens));
+  add("Размер", fmtBytes(node.bytes) + " (" + fmtInt(node.bytes) + " Б)");
+  add("Подсчёт", methods[node.token_method] || "—");
+  add("Язык", node.language ? safeName(node.language) : "—");
+  add("Скелет", { ast: "по AST", heuristic: "эвристический", unsupported: "не поддерживается" }[node.skeleton]);
+  add("Уже в ignore", node.covered_by.length ? node.covered_by.join(", ") : "нет");
+  if (node.truncated) add("Внимание", "прочитана часть файла, токены экстраполированы");
+  if (node.encoding_issue) add("Кодировка", "при декодировании были замены");
+  renderInspectorState();
+  markCurrentRow();
+  setTab(tab);
+}
+
+function markCurrentRow() {
+  var rows = $("top-table").tBodies[0].rows;
+  for (var i = 0; i < rows.length; i++) {
+    rows[i].classList.toggle("current", Number(rows[i].dataset.id) === state.inspId);
+  }
+}
+
+function renderInspectorState() {
+  var id = state.inspId;
+  if (id === null || !state.excluded) return;
+  var node = state.report.nodes[id];
+  var covered = node.covered_by.length > 0;
+  var off = isOff(id);
+  $("btn-toggle-file").disabled = covered;
+  $("btn-toggle-file").textContent = off ? "Вернуть в расчёт" : "Исключить";
+  $("insp-state").textContent = covered ? "уже в ignore, в расчётах не участвует" : off ? "исключён" : "учитывается";
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  $("tab-stats").setAttribute("aria-selected", String(tab === "stats"));
+  $("tab-skeleton").setAttribute("aria-selected", String(tab === "skeleton"));
+  $("stats-pane").hidden = tab !== "stats";
+  $("skel-pane").hidden = tab !== "skeleton";
+  if (tab === "skeleton") loadSkeleton();
+  else state.skelSeq++;
+}
+
+function setSkeleton(text, status, rescan) {
+  state.skelText = text;
+  $("skeleton-code").textContent = safeText(text);
+  $("skel-status").textContent = status;
+  $("skel-copy").disabled = !text;
+  $("skel-rescan").hidden = !rescan;
+}
+
+function loadSkeleton() {
+  var seq = ++state.skelSeq;
+  var id = state.inspId;
+  var node = state.report.nodes[id];
+  if (node.kind !== "file" || node.skeleton === "unsupported") {
+    setSkeleton("", "Скелет для этого типа файлов не строится.");
+    return;
+  }
+  var scanId = state.report.scan_id;
+  var docstrings = $("skel-docstrings").checked;
+  var key = (docstrings ? "1:" : "0:") + node.path;
+  var cached = state.skelCache.get(key);
+  if (cached) { showSkeleton(cached); return; }
+  setSkeleton("", "Строю скелет…");
+  function current() {
+    return seq === state.skelSeq && state.inspId === id && state.report.scan_id === scanId;
+  }
+  api("/api/skeleton/file", { scan_id: scanId, path: node.path, docstrings: docstrings }).then(function (data) {
+    if (!current()) return;
+    state.skelCache.set(key, data);
+    showSkeleton(data);
+  }).catch(function (err) {
+    if (!current()) return;
+    setSkeleton("", err.message, err.code === "stale_scan");
+  });
+}
+
+function reasonText(code) {
+  var syntax = /^syntax_error:(\d+)$/.exec(code);
+  if (syntax) return "синтаксическая ошибка, строка " + syntax[1];
+  var texts = {
+    too_large: "файл слишком большой", too_complex: "слишком сложная вложенность",
+    invalid_source: "некорректный исходник", unbalanced_brackets: "скобки не сошлись",
+    unsupported_language: "язык не поддерживается"
+  };
+  return Object.prototype.hasOwnProperty.call(texts, code) ? texts[code] : safeName(code);
+}
+
+function showSkeleton(data) {
+  if (data.status === "failed") {
+    setSkeleton("", "Не удалось построить скелет: " + (data.reason ? reasonText(data.reason) : "причина не указана"));
+    return;
+  }
+  var line = fmtTok(data.source_tokens) + " → " + fmtTok(data.skeleton_tokens) +
+    " токенов, экономия " + data.saved_percent + "% · " +
+    (data.accuracy === "ast" ? "по AST" : "эвристика");
+  if (data.status === "partial") {
+    line += " · неполный результат" + (data.reason ? ": " + reasonText(data.reason) : "");
+  }
+  setSkeleton(data.text, line);
+  if (!data.text) $("skel-status").textContent = line + " · пустой результат";
+}
+
+function closeInspector() {
+  var wasOpen = !$("inspector").hidden;
+  var hadFocus = $("inspector").contains(document.activeElement);
+  var id = state.inspId;
+  state.inspId = null;
+  state.skelSeq++;
+  $("inspector").hidden = true;
+  if (!wasOpen || !state.report) return;
+  markCurrentRow();
+  if (!hadFocus) return;
+  var row = $("top-table").querySelector('tr[data-id="' + Number(id) + '"] button');
+  (row || $("search")).focus();
+}
+
+/* ---------- clipboard and download ---------- */
+
+function copyText(text) {
+  function fallback() {
+    var area = el("textarea", "offscreen");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    area.remove();
+    toast(ok ? "Скопировано" : "Не удалось скопировать");
+  }
+  if (!navigator.clipboard) { fallback(); return; }
+  navigator.clipboard.writeText(text).then(function () { toast("Скопировано"); }, fallback);
+}
+
+function download(filename, text, type) {
+  var url = URL.createObjectURL(new Blob([text], { type: type || "text/plain;charset=utf-8" }));
+  var link = el("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ---------- modals ---------- */
+
+function openModal(id) {
+  state.returnFocus = document.activeElement;
+  state.modal = id;
+  hideTooltip();
+  $(id).hidden = false;
+  $(id).querySelector("[data-close]").focus();
+}
+
+function closeModal() {
+  if (!state.modal) return;
+  $(state.modal).hidden = true;
+  state.modal = null;
+  state.projSeq++;
+  state.igSeq++;
+  if (state.returnFocus && state.returnFocus.isConnected) state.returnFocus.focus();
+}
+
+function trapFocus(event) {
+  var box = $(state.modal);
+  var items = Array.from(box.querySelectorAll("button, input, [tabindex]")).filter(function (node) {
+    return !node.disabled && node.offsetParent !== null;
+  });
+  if (!items.length) return;
+  var first = items[0], last = items[items.length - 1];
+  if (!box.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+  else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
+
+function showRetry(button, err, again) {
+  button.hidden = false;
+  if (err.code === "stale_scan") {
+    button.textContent = "Пересканировать";
+    button.retryAction = scan;
+  } else {
+    button.textContent = "Повторить";
+    button.retryAction = again;
+  }
+}
+
+/* project skeleton */
+
+function loadProject() {
+  var seq = ++state.projSeq;
+  var scanId = state.report.scan_id;
+  state.proj = null;
+  $("project-status").textContent = "Строю скелет проекта…";
+  $("project-retry").hidden = true;
+  $("project-result").hidden = true;
+  $("project-pre").hidden = true;
+  $("project-copy").disabled = true;
+  $("project-download").disabled = true;
+  function current() {
+    return seq === state.projSeq && state.modal === "project-modal" && state.report.scan_id === scanId;
+  }
+  api("/api/skeleton/project", {
+    scan_id: scanId, selection: selectionPayload(), docstrings: $("project-docstrings").checked
+  }).then(function (data) {
+    if (!current()) return;
+    state.proj = data;
+    $("project-status").textContent = data.files_included ? "" : "Ни один файл не вошёл скелетом: в результате только дерево каталогов.";
+    $("project-result").hidden = false;
+    $("project-summary").textContent = "Скелетом: " + filesWord(data.files_included) +
+      " · без поддержки: " + fmtInt(data.files_unsupported) + " · с ошибкой: " + fmtInt(data.files_failed) +
+      " · исходники " + fmtTok(data.source_tokens) + " → " + fmtTok(data.skeleton_tokens) +
+      " токенов, экономия " + data.saved_percent + "%";
+    $("project-tree-note").textContent = fmtInt(data.skeleton_tokens) + " токенов — весь скелет вместе с деревом каталогов";
+    $("project-truncated").hidden = !data.truncated;
+    var text = data.markdown;
+    if (text.length > MAX_PREVIEW_CHARS) {
+      text = text.slice(0, MAX_PREVIEW_CHARS) + "\n… предпросмотр сокращён, полный текст — «Скачать»";
+    }
+    $("project-pre").textContent = safeText(text);
+    $("project-pre").hidden = false;
+    $("project-copy").disabled = false;
+    $("project-download").disabled = false;
+  }).catch(function (err) {
+    if (!current()) return;
+    $("project-status").textContent = err.message;
+    showRetry($("project-retry"), err, loadProject);
+  });
+}
+
+/* ignore files */
+
+function resetPreview() {
+  state.preview = null;
+  $("ignore-result").hidden = true;
+  $("ignore-diff").hidden = true;
+  $("ignore-retry").hidden = true;
+  $("ignore-confirm-box").hidden = true;
+  $("ignore-status").textContent = "";
+  clear($("ignore-summary"));
+  clear($("ignore-warnings"));
+  clear($("ignore-diff"));
+  $("ignore-copy").disabled = true;
+  $("ignore-download").disabled = true;
+  $("btn-ignore-write").disabled = true;
+}
+
+function setTargetButtons() {
+  ["target-claudeignore", "target-cursorignore"].forEach(function (id) {
+    $(id).setAttribute("aria-pressed", String($(id).dataset.target === state.igTarget));
+    $(id).disabled = state.writing;
+  });
+  $("ignore-caveat").hidden = state.igTarget !== ".claudeignore";
+}
+
+function loadPreview(notice) {
+  var seq = ++state.igSeq;
+  var scanId = state.report.scan_id;
+  var target = state.igTarget;
+  var selection = selectionPayload();
+  resetPreview();
+  setTargetButtons();
+  $("ignore-status").textContent = "Готовлю изменения…";
+  function current() {
+    return seq === state.igSeq && state.modal === "ignore-modal" && state.report.scan_id === scanId;
+  }
+  api("/api/ignore/preview", { scan_id: scanId, target: target, selection: selection }).then(function (data) {
+    if (!current()) return;
+    state.preview = { data: data, selection: selection, scanId: scanId, target: target };
+    renderPreview(data);
+    $("ignore-status").textContent = notice || "";
+  }).catch(function (err) {
+    if (!current()) return;
+    $("ignore-status").textContent = err.message;
+    showRetry($("ignore-retry"), err, function () { loadPreview(); });
+  });
+}
+
+function renderPreview(data) {
+  var scale = Math.max(state.budget, data.tokens_before, data.tokens_after);
+  setBar($("ig-before-fill"), data.tokens_before, scale, state.budget);
+  setBar($("ig-after-fill"), data.tokens_after, scale, state.budget);
+  var over = data.tokens_before > state.budget || data.tokens_after > state.budget;
+  setLimit($("ig-before-limit"), over, scale, state.budget);
+  setLimit($("ig-after-limit"), over, scale, state.budget);
+  $("ig-before").textContent = fmtTok(data.tokens_before);
+  $("ig-after").textContent = fmtTok(data.tokens_after);
+  $("ig-budget").textContent = "Бюджет " + fmtTok(state.budget) + ": было " +
+    Math.round(100 * data.tokens_before / state.budget) + "%, станет " +
+    Math.round(100 * data.tokens_after / state.budget) + "%";
+  $("ignore-result").hidden = false;
+
+  var count = data.added_rules.length;
+  var summary = data.target + (data.exists ? " существует" : " будет создан") + " · " +
+    data.eol.toUpperCase() + " · добавится " + rulesWord(count);
+  if (data.already_present.length) summary += " · уже есть в файле: " + fmtInt(data.already_present.length);
+  if (!count) summary += ". Добавлять нечего, запись не нужна.";
+  $("ignore-summary").textContent = summary;
+
+  var warnings = $("ignore-warnings");
+  data.warnings.forEach(function (warning) {
+    var box = el("div", "box warn");
+    box.appendChild(el("div", "", "Предупреждение: " + safeName(warning.message)));
+    warning.paths.forEach(function (p) { box.appendChild(el("div", "mono muted", safeName(p))); });
+    warnings.appendChild(box);
+  });
+
+  var diff = $("ignore-diff");
+  var context = data.diff.filter(function (line) { return line.kind === "context"; }).length;
+  var skip = Math.max(0, context - 200), skipped = 0, added = 0, hidden = 0;
+  if (skip) diff.appendChild(el("div", "note", "Пропущено " + fmtInt(skip) + " неизменённых строк"));
+  var fragment = document.createDocumentFragment();
+  data.diff.forEach(function (line) {
+    if (line.kind === "context") {
+      if (skipped < skip) { skipped++; return; }
+    } else if (++added > MAX_DIFF_ADDS) { hidden++; return; }
+    var row = el("div", "dl " + (line.kind === "add" ? "add" : "context"));
+    row.appendChild(el("span", "no", line.old_no === null ? "" : String(line.old_no)));
+    row.appendChild(el("span", "no", String(line.new_no)));
+    row.appendChild(el("span", "sign", line.kind === "add" ? "+" : " "));
+    row.appendChild(el("span", "", safeText(line.text.replace(/\r?\n$|\r$/, ""))));
+    fragment.appendChild(row);
+  });
+  diff.appendChild(fragment);
+  if (hidden) diff.appendChild(el("div", "note", "Ещё " + fmtInt(hidden) + " добавляемых строк не показано: проверьте полный текст через «Скачать»."));
+  if (!data.diff.length) diff.appendChild(el("div", "note", "Изменений нет."));
+  diff.hidden = false;
+
+  $("ignore-copy").disabled = false;
+  $("ignore-download").disabled = false;
+  $("btn-ignore-write").disabled = !count || state.writing;
+}
+
+function askWrite() {
+  var preview = state.preview;
+  if (!preview || state.writing) return;
+  var data = preview.data;
+  $("ignore-confirm-text").textContent = (data.exists ? "Дописать в " : "Создать ") + data.target +
+    " в корне проекта: " + rulesWord(data.added_rules.length) + "?";
+  $("ignore-confirm-box").hidden = false;
+  $("btn-ignore-write").disabled = true;
+  $("ignore-cancel").focus();
+}
+
+function cancelWrite() {
+  $("ignore-confirm-box").hidden = true;
+  $("btn-ignore-write").disabled = false;
+  $("btn-ignore-write").focus();
+}
+
+function doWrite() {
+  var preview = state.preview;
+  if (!preview || state.writing) return;
+  var seq = state.igSeq;
+  state.writing = true;
+  setTargetButtons();
+  $("ignore-confirm-box").hidden = true;
+  $("btn-ignore-write").disabled = true;
+  $("ignore-status").textContent = "Записываю…";
+  api("/api/ignore/write", {
+    scan_id: preview.scanId, target: preview.target, selection: preview.selection,
+    base_sha256: preview.data.base_sha256, result_sha256: preview.data.result_sha256, confirm: true
+  }).then(function (result) {
+    state.writing = false;
+    setTargetButtons();
+    var message = (result.created ? "Создан " : "Обновлён ") + result.target + ": добавлено " +
+      rulesWord(result.added_rules) + ", записано " + fmtBytes(result.bytes_written) + ".";
+    if (state.modal === "ignore-modal") {
+      state.igSeq++;
+      resetPreview();
+      $("ignore-written").textContent = message + " Проект сканируется заново.";
+      $("ignore-written").hidden = false;
+    }
+    toast(message);
+    scan();
+  }).catch(function (err) {
+    state.writing = false;
+    setTargetButtons();
+    if (seq !== state.igSeq || state.modal !== "ignore-modal") {
+      toast("Запись не выполнена: " + err.message);
+      if (state.preview) $("btn-ignore-write").disabled = !state.preview.data.added_rules.length;
+      return;
+    }
+    if (err.code === "ignore_conflict" || err.code === "preview_stale") {
+      loadPreview(err.message + ". Превью обновлено: проверьте изменения и подтвердите запись заново.");
+      return;
+    }
+    $("ignore-status").textContent = err.message;
+    if (err.code === "stale_scan") {
+      resetPreview();
+      $("ignore-status").textContent = err.message;
+      showRetry($("ignore-retry"), err, scan);
+    } else {
+      $("btn-ignore-write").disabled = false;
+    }
+  });
+}
+
+/* ---------- events ---------- */
+
+function bind() {
+  document.querySelectorAll("[data-budget]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      state.budget = Number(button.dataset.budget);
+      renderBudget();
+    });
+  });
+
+  var searchTimer = 0;
+  $("search").addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      state.query = $("search").value.trim().toLowerCase();
+      if (state.query) closeInspector();
+      renderTable();
+    }, 180);
+  });
+  function resetSearch() {
+    clearTimeout(searchTimer);
+    $("search").value = "";
+    state.query = "";
+    renderTable();
+  }
+
+  $("btn-rescan").addEventListener("click", function () { if (state.meta) scan(); else start(); });
+  $("btn-retry").addEventListener("click", scan);
+  $("show-excluded").addEventListener("change", function () {
+    state.showExcluded = $("show-excluded").checked;
+    state.sorted = new Map();
+    scheduleDraw();
+  });
+  $("btn-toggle-dir").addEventListener("click", function () { toggleExcluded(state.cur); });
+
+  $("top-table").tBodies[0].addEventListener("click", function (event) {
+    var row = event.target.closest("tr");
+    if (!row) return;
+    var button = event.target.closest("button");
+    var id = Number(row.dataset.id);
+    if (button && button.dataset.toggle) toggleExcluded(id);
+    else if (button && button.dataset.zoom) zoom(Number(button.dataset.zoom));
+    else {
+      openFile(id);
+      if (button) $("inspector-close").focus();
+    }
+  });
+
+  var canvas = $("treemap");
+  canvas.addEventListener("mousemove", moveTooltip);
+  canvas.addEventListener("mouseleave", hideTooltip);
+  canvas.addEventListener("click", function (event) {
+    var block = blockAt(event);
+    if (!block) return;
+    if (block.id === null) {
+      if (block.parent !== state.cur) zoom(block.parent);
+      return;
+    }
+    if (state.report.nodes[block.id].kind === "dir") zoom(block.id);
+    else openFile(block.id);
+  });
+  canvas.addEventListener("contextmenu", function (event) {
+    event.preventDefault();
+    var block = blockAt(event);
+    hideTooltip();
+    if (block && block.id !== null) toggleExcluded(block.id);
+  });
+
+  $("inspector-close").addEventListener("click", closeInspector);
+  $("tab-stats").addEventListener("click", function () { setTab("stats"); });
+  $("tab-skeleton").addEventListener("click", function () { setTab("skeleton"); });
+  $("btn-toggle-file").addEventListener("click", function () { toggleExcluded(state.inspId); });
+  $("skel-docstrings").addEventListener("change", loadSkeleton);
+  $("skel-copy").addEventListener("click", function () { copyText(state.skelText); });
+  $("skel-rescan").addEventListener("click", scan);
+
+  $("btn-project-skeleton").addEventListener("click", function () {
+    openModal("project-modal");
+    loadProject();
+  });
+  $("project-docstrings").addEventListener("change", loadProject);
+  $("project-retry").addEventListener("click", function () { this.retryAction(); });
+  $("project-copy").addEventListener("click", function () { if (state.proj) copyText(state.proj.markdown); });
+  $("project-download").addEventListener("click", function () {
+    if (state.proj) download(state.proj.filename, state.proj.markdown);
+  });
+
+  $("btn-generate-ignore").addEventListener("click", function () {
+    $("ignore-written").hidden = true;
+    openModal("ignore-modal");
+    loadPreview();
+  });
+  ["target-claudeignore", "target-cursorignore"].forEach(function (id) {
+    $(id).addEventListener("click", function () {
+      state.igTarget = $(id).dataset.target;
+      $("ignore-written").hidden = true;
+      loadPreview();
+    });
+  });
+  $("ignore-retry").addEventListener("click", function () { this.retryAction(); });
+  $("ignore-copy").addEventListener("click", function () {
+    if (state.preview) copyText(state.preview.data.result_text);
+  });
+  $("ignore-download").addEventListener("click", function () {
+    if (!state.preview) return;
+    // Browsers drop the leading dot; a text type would also add ".txt".
+    download(state.preview.target, state.preview.data.result_text, "application/octet-stream");
+    toast("Браузер убирает точку в начале имени: переименуйте файл в " + state.preview.target);
+  });
+  $("btn-ignore-write").addEventListener("click", askWrite);
+  $("ignore-cancel").addEventListener("click", cancelWrite);
+  $("btn-ignore-confirm").addEventListener("click", doWrite);
+
+  document.querySelectorAll("[data-close]").forEach(function (button) {
+    button.addEventListener("click", closeModal);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    var target = event.target;
+    var typing = target.tagName === "TEXTAREA" || (target.tagName === "INPUT" && target.type !== "checkbox");
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (state.modal) closeModal();
+      else if (!$("inspector").hidden) closeInspector();
+      else if ($("search").value) resetSearch();
+      return;
+    }
+    if (state.modal) {
+      if (event.key === "Tab") trapFocus(event);
+      return;
+    }
+    if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "/") {
+      event.preventDefault();
+      $("search").focus();
+    } else if (event.key === "Backspace") {
+      event.preventDefault();
+      goUp();
+    }
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(scheduleDraw).observe($("mapwrap"));
+  window.addEventListener("resize", scheduleDraw);
+}
+
+buildPresets();
+bind();
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "data_min_tokens": 5000,
+  "cases": [
+    {"name": "nothing selected", "file": {"path": "a.py", "category": "code", "tokens": 10, "covered_by": []}, "selection": {"presets": [], "exclude": [], "include": []}, "excluded": false},
+    {"name": "preset by category", "file": {"path": "package-lock.json", "category": "lockfile", "tokens": 10, "covered_by": []}, "selection": {"presets": ["lockfiles"], "exclude": [], "include": []}, "excluded": true},
+    {"name": "other preset", "file": {"path": "a.log", "category": "log", "tokens": 10, "covered_by": []}, "selection": {"presets": ["lockfiles"], "exclude": [], "include": []}, "excluded": false},
+    {"name": "small data stays", "file": {"path": "a.json", "category": "data", "tokens": 4999, "covered_by": []}, "selection": {"presets": ["data"], "exclude": [], "include": []}, "excluded": false},
+    {"name": "large data goes", "file": {"path": "a.json", "category": "data", "tokens": 5000, "covered_by": []}, "selection": {"presets": ["data"], "exclude": [], "include": []}, "excluded": true},
+    {"name": "file excluded by hand", "file": {"path": "a/b.py", "category": "code", "tokens": 1, "covered_by": []}, "selection": {"presets": [], "exclude": ["a/b.py"], "include": []}, "excluded": true},
+    {"name": "folder excluded by hand", "file": {"path": "a/b/c.py", "category": "code", "tokens": 1, "covered_by": []}, "selection": {"presets": [], "exclude": ["a"], "include": []}, "excluded": true},
+    {"name": "similar prefix is another folder", "file": {"path": "ab/c.py", "category": "code", "tokens": 1, "covered_by": []}, "selection": {"presets": [], "exclude": ["a"], "include": []}, "excluded": false},
+    {"name": "longest path wins, include", "file": {"path": "a/b/c.py", "category": "code", "tokens": 1, "covered_by": []}, "selection": {"presets": [], "exclude": ["a"], "include": ["a/b"]}, "excluded": false},
+    {"name": "longest path wins, exclude", "file": {"path": "a/b/c.py", "category": "code", "tokens": 1, "covered_by": []}, "selection": {"presets": [], "exclude": ["a/b/c.py"], "include": ["a/b"]}, "excluded": true},
+    {"name": "include beats preset", "file": {"path": "logs/a.log", "category": "log", "tokens": 1, "covered_by": []}, "selection": {"presets": ["logs"], "exclude": [], "include": ["logs"]}, "excluded": false},
+    {"name": "covered files take no part", "file": {"path": "a.log", "category": "log", "tokens": 1, "covered_by": [".gitignore"]}, "selection": {"presets": ["logs"], "exclude": ["a.log"], "include": []}, "excluded": false},
+    {"name": "binary preset", "file": {"path": "a.png", "category": "binary", "tokens": 0, "covered_by": []}, "selection": {"presets": ["binaries"], "exclude": [], "include": []}, "excluded": true}
+  ]
+}
